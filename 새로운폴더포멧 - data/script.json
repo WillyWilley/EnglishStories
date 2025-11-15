@@ -1,0 +1,50 @@
+{
+  "title": "Top TV Series in 2025",
+  "scenes": [
+    {
+      "scene_number": 1,
+      "location": "House of the Dragon - The Fire Returns",
+      "narrator_voice": "george",
+      "narrator_voice_id": "JBFqnCBsd6RMkjVDRZzb",
+      "narration": [
+        "House of the Dragon is an American fantasy series made by HBO.",
+        "It tells the story of the Targaryen family before Game of Thrones.",
+        "There are dragons, kings, and battles for the Iron Throne.",
+        "Princess Rhaenyra and Prince Daemon fight for power in the kingdom.",
+        "The show is full of action, love, and betrayal.",
+        "Viewers around the world love its amazing dragons and strong characters.",
+        "It shows how power and family can sometimes destroy each other."
+      ]
+    },
+    {
+      "scene_number": 2,
+      "location": "Squid Game: Season 2 - The Return of the Game",
+      "narrator_voice": "emma",
+      "narrator_voice_id": "TX3LPaxmHKxFdv7VOQHJ",
+      "narration": [
+        "Squid Game is a Korean drama that became famous all over the world.",
+        "In Season 2, the story continues with new deadly games.",
+        "The main character Gi-hun wants to stop the people behind the game.",
+        "Each game tests people’s courage, greed, and kindness.",
+        "The show makes us think about how far people go for money.",
+        "It is dark, exciting, and full of surprise twists.",
+        "Squid Game shows how dangerous it is when humans lose their humanity."
+      ]
+    },
+    {
+      "scene_number": 3,
+      "location": "Wednesday - The Dark School Girl Returns",
+      "narrator_voice": "liam",
+      "narrator_voice_id": "XrExE9yKIg1WjnnlVkGX",
+      "narration": [
+        "Wednesday is an American mystery and fantasy series from Netflix.",
+        "It follows Wednesday Addams, a clever and spooky schoolgirl.",
+        "She studies at Nevermore Academy with other strange students.",
+        "In Season 2, Wednesday faces new mysteries and scary monsters.",
+        "She uses her sharp mind and dark humor to solve crimes.",
+        "The show is funny, spooky, and stylish at the same time.",
+        "Wednesday teaches us that being different can be a great strength."
+      ]
+    }
+  ]
+}

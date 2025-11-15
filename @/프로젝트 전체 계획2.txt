@@ -1,0 +1,228 @@
+# 📺 YouTube 영어 교육 콘텐츠 자동화 프로젝트
+
+## 🎯 프로젝트 목표
+
+- **일일 생산량**: Full Video 1개 (약 10분)
+- **콘텐츠 구성**: 인트로(10초) → 전환1(5초) - 영어영상(자막X, 5분) → 전환2(5초) → 영어영상(자막O, 5분) → outro(5초)
+- **지원 언어**: 9개 언어 (한국어, 영어, 일본어, 중국어(zh-hans, zh-hant), 힌디어, 베트남어, 스페인어, 포르투갈어)
+- **등장 캐릭터**: Willy, Lia, Eric, John, Olivia, Noah (6명, 이미지·목소리 고정)
+- **부분 자동화**: frontend 실행(코드) - 스크립트 확인(user) - 이미지 생성(user) - 자막 없는 영상 제작 * 자막 있는 영상 제작 (코드) - 영상 확인 (user) - 유튜브 업로드 (코드)
+
+#썸네일은 powerpoint_to_thumbnail.py 에서 생성
+
+## 수정 필요한 부분
+- 통합 파이프라인 작동 안됨 - 현재 - 자막없는 비디오 - 자막있는 비디오 - 결합 따로 수행함
+
+#영어 업로드
+#######################################
+제목
+[5-Minute English] Making New Friends at School 🗣️ Daily Listening & Speaking Practice
+
+내용
+🎯 Today's English Conversation Topic:
+English Conversation: Making New Friends at School
+
+📚 What You'll Learn:
+✅ Essential everyday English expressions
+✅ Native-like pronunciation and intonation
+✅ Listening practice without subtitles (first half)
+✅ Practice with subtitles (second half)
+
+⏰ Video Structure:
+Intro - Listen without subtitles - Practice with subtitles
+
+✨ Perfect for:
+- English beginners
+- ESL students
+- Daily English practice
+
+🔔 New conversation practice every day!
+Please subscribe and hit the bell 💜
+
+#EnglishConversation #LearnEnglish #5MinuteEnglish
+###########################################
+
+#수정 필요 사항
+tts 만들때 앞뒤로 1초 공백좀
+썸네일 파워포인트 구성
+1 - ko, 2 - en, 3 - ja, 4 - zh-hans, 5 - zh-hant, 6 - hi, 7 - vi, 8 - es, 9 - pt
+metadata.json, youtube_upload.yaml 을 생성하는 부분을 따로 subroutine 으로 뺴기
+재생목록 같은것들도 설정 가능한지
+metadata.json에서 "privacy_status": "private" 변경 - 1~2개 시험해보기
+
+##유튜브 업로드 정리
+각 프로젝트 shared 폴더에 topic_info.yaml 파일을 정리
+유튜브 썸네일에 사용한 제목 정리
+각 언어별 설명은 chatgpt 사용
+각 언어별 해시태그는 항상 고정해서 사용
+파워포인트에 썸네일 정리 - 코드로 자동 추출 : powerpoint_to_thumbnail.py 
+
+##중요사항
+- 이미 이 프로젝트를 끝까지 진행해보고 정리용으로 다시 빠르게 만드는중
+- 기존 모듈 버전 그대로 사용할것
+- ffmpeg 를 이용해서 제작할것
+
+# Core
+python-dotenv==1.0.0
+pyyaml==6.0.1
+# API
+openai==1.12.0
+google-api-python-client==2.118.0
+google-auth-httplib2==0.2.0
+google-auth-oauthlib==1.2.0
+# Video Processing
+ffmpeg-python==0.2.0
+pillow==10.2.0
+# Audio
+pydub==0.25.1
+# Utilities
+tqdm==4.66.1
+colorama==0.4.6
+python-dateutil==2.8.2
+# Testing
+pytest==8.0.0
+pytest-cov==4.1.0
+
+
+## 📁 폴더 트리
+
+```
+english-learning-videos/
+│
+├── FRONTEND/                           # 콘텐츠 기획 및 스크립트 생성
+│   ├── main.py
+│   ├── clean_up.py           # 캐시 정리용 
+│   ├── core/
+│   │   ├── config_manager.py
+│   │   └── topic_selector.py
+│   └── generators/
+│       └── script_generator.py
+│
+├── NO_SUB_VIDEO/                       # 자막 없는 영상 제작
+│   ├── main.py
+│   ├── tts_generator.py
+│   ├── image_processor.py
+│   └── video_creator.py
+│
+├── WITH_SUB_VIDEO/                     # 자막 있는 영상 제작
+│   ├── main.py
+│   ├── whisper_subtitle.py            # Whisper로 자막 생성
+│   └── subtitle_overlay.py
+│
+├── LANGUAGE_FINALS/                    # 언어별 최종본 제작 및 업로드
+│   ├── main.py
+│   ├── video_merger.py
+│   └──powerpoint_to_thumbnail.py 
+│   └──metadata_generator.py   # 유튜브 업로드 도움 
+│ 
+├── youtube_upload/                    # 유튜브 업로드
+│   ├── uploader.py
+│   ├── channel_manager.py
+│
+├── config/                             # 설정 파일
+│   ├── languages.yaml
+│   ├── characters.yaml
+│   └── topics.yaml
+│
+├── assets/                             # 정적 자원
+│   ├── intro/                          # 언어별 인트로 영상 (직접 제작)
+│   │   ├── ko.mp4
+│   │   ├── en.mp4
+│   │   ├── ja.mp4
+│   │   ├── zh.mp4
+│   │   ├── hi.mp4
+│   │   ├── vi.mp4
+│   │   ├── es.mp4
+│   │   └── pt.mp4
+│   ├── outro/outro.mp4
+│   ├── transition/transition1.mp4, transition2.mp4
+│   ├── fonts/                          # 언어별 폰트
+│   │   ├── NotoSansKR.ttf
+│   │   ├── NotoSansJP.ttf
+│   │   └── ...
+│   └── characters/                     # 캐릭터 이미지
+│       ├── willy.png
+│       ├── lia.png
+│       ├── eric.png
+│       ├── john.png
+│       ├── olivia.png
+│       └── noah.png
+│
+├── data/                               # 생성된 데이터
+│   └── {date}_{topic}_{session}/       # 세션별 폴더
+│       ├── shared/                     # 모든 언어 공유
+│       │   ├── script.json             # 영어 대화문
+│       │   ├── images/                 # 사용자가 준비한 이미지
+│       │   │   ├── scene_01.png
+│       │   │   ├── scene_02.png
+│       │   │   ├── scene_03.png
+│       │   │   ├── scene_04.png
+│       │   │   └── scene_05.png
+│       │   ├── audio/                  # 캐릭터별 음성
+│       │   │   ├── willy_voice.mp3
+│       │   │   ├── lia_voice.mp3
+│       │   │   ├── eric_voice.mp3
+│       │   │   ├── john_voice.mp3
+│       │   │   ├── olivia_voice.mp3
+│       │   │   ├── noah_voice.mp3
+│       │   │   └── combined_audio.mp3
+│       │   └── english_lesson/         # 공통 영상
+│       │       ├── no_subtitle.mp4
+│       │       ├── subtitle.srt
+│       │       └── with_subtitle.mp4
+│       └── languages/                  # 언어별 최종본
+│           ├── ko/
+│           │   ├── final.mp4  # 최종 유튜브 업로드 합성영상
+│           │   ├── thumbnail.jpg
+│           │   └── metadata.json
+│           ├── en/
+│           │   ├── final.mp4
+│           │   ├── thumbnail.jpg
+│           │   └── metadata.json
+│           └── ... (ja, zh, hi, vi, es, pt)
+│
+├── logs/                               # 로그 파일
+│   ├── frontend.log
+│   ├── production.log
+│   └── upload.log
+│
+├── main.py                             # 전체 파이프라인 실행
+├── requirements.txt                    # 패키지 의존성
+├── .env                                # 환경 변수 (API 키 등)
+└── README.md                           # 프로젝트 문서
+
+```
+
+## 📋 Python 파일 개발 순서 (총 17개 파일)
+
+### Phase 1: 설정 파일 (3개)
+1. `config/languages.yaml` - 8개 언어 설정
+2. `config/characters.yaml` - 6명 캐릭터 정보 (음성 설정 포함)
+3. `config/topics.yaml` - 주제 리스트
+
+### Phase 2: Frontend 모듈 (3개)
+4. `FRONTEND/core/config_manager.py` - 설정 파일 로드
+5. `FRONTEND/core/topic_selector.py` - 주제 선택 (중복 방지)
+6. `FRONTEND/generators/script_generator.py` - GPT로 영어 대화문 생성
+
+### Phase 3: No-Sub Video 모듈 (3개)
+7. `NO_SUB_VIDEO/tts_generator.py` - OpenAI TTS 음성 생성
+8. `NO_SUB_VIDEO/image_processor.py` - 이미지 전처리
+9. `NO_SUB_VIDEO/video_creator.py` - FFmpeg 영상 생성
+
+### Phase 4: With-Sub Video 모듈 (2개)
+10. `WITH_SUB_VIDEO/whisper_subtitle.py` - Whisper로 자막 추출
+11. `WITH_SUB_VIDEO/subtitle_overlay.py` - FFmpeg 자막 합성
+
+### Phase 5: Language Finals 모듈 (2개)
+12. `LANGUAGE_FINALS/video_merger.py` - FFmpeg 영상 결합
+13. `LANGUAGE_FINALS/uploader.py` - YouTube 업로드
+- powerpoint_to_thumbnail.py - 파워포인트 썸네일로 변환 
+- metadata_generator.py - 유튜브 생성위한 정보 생성
+
+### Phase 6: 메인 실행기 (5개)
+14. `FRONTEND/main.py` - Frontend 실행
+15. `NO_SUB_VIDEO/main.py` - No-Sub 실행
+16. `WITH_SUB_VIDEO/main.py` - With-Sub 실행
+17. `LANGUAGE_FINALS/main.py` - Finals 실행
+18. `main.py` - 전체 파이프라인 통합 실행

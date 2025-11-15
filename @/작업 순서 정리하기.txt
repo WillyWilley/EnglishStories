@@ -1,0 +1,9 @@
+1. 스크립트 생성하기 (front-end)
+
+2. TTS audio, no-sub video, sub-video 제작
+
+3. 최종 영상 결합 (intro, no-sub video, sub-video, outro)
+topic_info 미리 작성해야함 - 40자 이하로
+
+4. 유튜브 업로드
+api 할당량 늘어나면 완전 자동화 가능

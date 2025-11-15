@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv
+
+# Environment
+.env
+.env.local
+
+# Data
+data/
+!data/.gitkeep
+
+# Logs
+logs/
+*.log
+
+# Assets (large files)
+assets/intro/*.mp4
+assets/fonts/*.ttf
+assets/characters/*.png
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# YouTube credentials
+client_secrets.json
+credentials.json
+token.pickle

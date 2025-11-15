@@ -1,0 +1,6 @@
+# YouTube 업로드 스케줄 설정
+# 모든 영상에 자동 적용됩니다
+
+date: "2025-11-16"      # 업로드 날짜 (YYYY-MM-DD)
+time: "10:00"           # 업로드 시간 (HH:MM, 24시간제)
+timezone: "Eastern"     # 미국 타임존 (Eastern/Central/Mountain/Pacific/Alaska/Hawaii)

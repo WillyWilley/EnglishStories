@@ -1,0 +1,228 @@
+YouTube Shorts 영어 교육 콘텐츠 자동 생성 시스템 - 구현 계획서
+1. 프로젝트 개요
+
+목적: 롱폼 영어 교육 콘텐츠를 기반으로 숏폼(60초 이내) 버전 자동 생성
+형식: 9:16 세로형 비디오 (1080x1920)
+언어: 9개 언어별 배경 + 공통 영어 음성 + 영어 자막
+구조: PowerPoint 배경 이미지 + TTS 음성 + Whisper 자막
+
+2. 디렉토리 구조
+프로젝트 루트/
+├── shorts/                              # 숏폼 제작 모듈들
+│   ├── main.py                         # 메인 실행 파일
+│   ├── background_extractor.py         # PPT 배경 추출 모듈
+│   ├── tts_generator_shorts.py         # TTS 생성 모듈
+│   ├── whisper_subtitle_shorts.py      # 자막 생성 모듈
+│   └── video_creator_shorts.py         # 비디오 제작 모듈
+│
+└── data/[세션명]/
+    ├── shorts.pptx                      # 소스 PowerPoint (9개 슬라이드)
+    ├── shared/
+    │   ├── script_shorts.txt            # 숏폼 스크립트 (JSON)
+    │   └── audio/
+    │       └── shorts/                  # 숏폼 오디오 파일들
+    │           ├── narration_s01.mp3
+    │           ├── dialogue_01_s01.mp3
+    │           ├── ...
+    │           ├── merged_audio.mp3
+    │           └── subtitles.srt
+    └── languages/
+        ├── ko/shorts/
+        │   ├── background.jpg           # 한국어 배경 (1080x1920)
+        │   └── final.mp4               # 최종 숏폼 비디오
+        ├── en/shorts/
+        ├── ja/shorts/
+        ├── zh-hans/shorts/
+        ├── zh-hant/shorts/
+        ├── hi/shorts/
+        ├── vi/shorts/
+        ├── es/shorts/
+        └── pt/shorts/
+3. 실행 순서 및 모듈별 역할
+3.1 STEP 1: 배경 이미지 추출 (background_extractor.py)
+입력:
+
+data/[세션명]/shorts.pptx
+
+처리:
+
+PowerPoint에서 9개 슬라이드 추출
+각 슬라이드를 1080x1920 (9:16) 해상도로 변환
+슬라이드 번호와 언어 매핑:
+
+슬라이드 1 → ko
+슬라이드 2 → en
+슬라이드 3 → ja
+슬라이드 4 → zh-hans
+슬라이드 5 → zh-hant
+슬라이드 6 → hi
+슬라이드 7 → vi
+슬라이드 8 → es
+슬라이드 9 → pt
+
+
+
+출력:
+
+data/[세션명]/languages/[언어코드]/shorts/background.jpg
+
+참고 코드: powerpoint_to_thumbnail.py의 Windows COM 및 python-pptx 방식
+3.2 STEP 2: TTS 오디오 생성 (tts_generator_shorts.py)
+입력:
+
+data/[세션명]/shared/script_shorts.txt (JSON 형식)
+
+처리:
+
+스크립트 파싱 (narration + 6개 dialogues)
+문장별 TTS 생성:
+
+ElevenLabs API 우선 (고품질)
+OpenAI TTS 대체
+음성 매핑: Noah, Willy, Narrator
+
+
+무음 구간 추가:
+
+문장 사이: 0.5초
+대화 사이: 0.3초 (숏폼용 단축)
+
+
+오디오 병합
+
+출력:
+
+data/[세션명]/shared/audio/shorts/*.mp3 (개별 파일)
+data/[세션명]/shared/audio/shorts/merged_audio.mp3
+
+참고 코드: tts_generator.py의 구조 및 API 설정
+3.3 STEP 3: Whisper 자막 생성 (whisper_subtitle_shorts.py)
+입력:
+
+data/[세션명]/shared/audio/shorts/merged_audio.mp3
+
+처리:
+
+Whisper 모델로 영어 자막 추출 (base 모델)
+텍스트 교정 (Willie → Willy 등)
+SRT 형식 생성
+타이밍 최적화 (짧은 영상용)
+
+출력:
+
+data/[세션명]/shared/audio/shorts/subtitles.srt
+data/[세션명]/shared/audio/shorts/subtitles.json
+
+참고 코드: whisper_subtitle.py의 자막 생성 로직
+3.4 STEP 4: 언어별 비디오 생성 (video_creator_shorts.py)
+입력:
+
+배경: data/[세션명]/languages/[언어코드]/shorts/background.jpg
+오디오: data/[세션명]/shared/audio/shorts/merged_audio.mp3
+자막: data/[세션명]/shared/audio/shorts/subtitles.srt
+
+처리 (각 언어별):
+
+FFmpeg로 비디오 생성:
+
+배경 이미지를 비디오 길이만큼 확장
+오디오 트랙 추가
+자막 오버레이 (하단, 큰 글씨)
+
+
+세로형 최적화:
+
+해상도: 1080x1920
+비트레이트: 높음 (숏폼용)
+자막 크기: 모바일 가독성 고려
+
+
+
+출력:
+
+data/[세션명]/languages/[언어코드]/shorts/final.mp4
+
+참고 코드: video_creator.py + subtitle_overlay.py 결합
+4. 메인 실행 파일 (main.py)
+4.1 실행 옵션
+
+전체 파이프라인 실행
+개별 단계 실행
+특정 언어만 처리
+기존 파일 재사용/덮어쓰기 옵션
+
+4.2 에러 처리
+
+각 단계별 실패 시 복구 메커니즘
+중간 결과물 저장으로 재시작 가능
+상세한 로그 기록
+
+5. 기술적 세부사항
+5.1 비디오 사양
+
+해상도: 1080x1920 (9:16)
+FPS: 30
+코덱: H.264 (libx264)
+비트레이트: 고품질 (CRF 18-20)
+길이: 60초 이내
+파일 크기: 약 10-20MB
+
+5.2 자막 스타일
+
+위치: 하단 중앙
+글꼴: Arial Bold
+크기: 32-36px (모바일 최적화)
+색상: 흰색 + 검정 외곽선
+배경: 반투명 검정 (선택적)
+
+5.3 오디오 설정
+
+샘플레이트: 44100Hz
+비트레이트: 128kbps
+무음 구간: 문장 0.5초, 대화 0.3초
+
+6. 의존성 및 요구사항
+6.1 Python 패키지
+- Python 3.8+
+- Pillow (이미지 처리)
+- python-pptx (PowerPoint 읽기)
+- pywin32 (Windows COM, 선택적)
+- openai-whisper (자막 생성)
+- python-dotenv (환경변수)
+- colorama (컬러 출력)
+6.2 외부 프로그램
+- FFmpeg (비디오/오디오 처리)
+- PowerPoint (Windows, 선택적)
+6.3 API 키 (.env)
+ELEVENLABS_API_KEY=xxx
+OPENAI_API_KEY=xxx
+7. 예상 처리 시간
+
+배경 추출: 30초
+TTS 생성: 1-2분
+자막 생성: 30초
+비디오 생성 (9개): 3-5분
+총 예상 시간: 5-8분
+
+8. 품질 보증
+
+각 단계별 검증
+파일 크기 및 해상도 확인
+오디오/비디오 동기화 검증
+자막 타이밍 정확도 확인
+
+9. 확장 가능성
+
+다양한 숏폼 템플릿 지원
+자동 씬 선택 (가장 흥미로운 부분)
+AI 기반 하이라이트 추출
+자동 썸네일 생성
+YouTube Shorts API 연동 업로드
+
+10. 주의사항
+
+60초 길이 제한 엄격 준수
+세로형 비디오 최적화 필수
+모바일 가독성 우선
+빠른 템포와 명확한 발음
+시각적 흥미 요소 고려
